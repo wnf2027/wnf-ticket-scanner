@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter Night Fest | Ticket Verification</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #090914;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 25px auto;
+      padding: 24px;
+      background: #151526;
+      border: 1px solid #39305e;
+      border-radius: 18px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 23px;
+      color: #b69cff;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ddd;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 9px;
+      border: 1px solid #555;
+      background: #222238;
+      color: white;
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #7145d8, #3d79e8);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+
+    #result {
+      display: none;
+      padding: 17px;
+      border-radius: 12px;
+      margin-top: 20px;
+      white-space: pre-line;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      display: block !important;
+      background: #123c2a;
+      border: 1px solid #28b875;
+    }
+
+    .danger {
+      display: block !important;
+      background: #481d29;
+      border: 1px solid #ed536a;
+    }
+
+    .warning {
+      display: block !important;
+      background: #493718;
+      border: 1px solid #e4aa40;
+    }
+
+    .info {
+      display: block !important;
+      background: #252548;
+      border: 1px solid #7777dd;
+    }
+
+    .small {
+      text-align: center;
+      font-size: 11px;
+      color: #777;
+      margin-top: 22px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>WINTER NIGHT FEST</h1>
+  <div class="subtitle">OFFICIAL TICKET VERIFICATION</div>
+
+  <label for="staff">Gate Staff Name</label>
+  <input
+    id="staff"
+    type="text"
+    placeholder="Enter your name"
+    autocomplete="name"
+  >
+
+  <button id="startBtn" onclick="startScanner()">
+    START QR SCANNER
+  </button>
+
+  <div id="reader"></div>
+
+  <div id="result"></div>
+
+  <button id="againBtn" onclick="resetScanner()" style="display:none">
+    SCAN NEXT TICKET
+  </button>
+
+  <div class="small">
+    OFFICIAL WINTER NIGHT FEST TICKET SYSTEM
+  </div>
+
+</div>
+
+<script>
+  const API_URL =
+    "https://script.google.com/macros/s/AKfycbxCIV-TXGAn66Iudk-_trmX_yGIYXaOiveDPxCyFBB0_GsBsMkp90d8-1zQrgNA39-0/exec";
+
+  let scanner = null;
+  let busy = false;
+
+  function showResult(message, type) {
+    const result = document.getElementById("result");
+    result.className = type;
+    result.textContent = message;
+  }
+
+  async function startScanner() {
+    const staff = document.getElementById("staff").value.trim();
+
+    if (!staff) {
+      showResult("Please enter Gate Staff Name.", "warning");
+      return;
+    }
+
+    if (typeof Html5Qrcode === "undefined") {
+      showResult("Scanner library could not load. Check your internet connection.", "danger");
+      return;
+    }
+
+    try {
+      scanner = new Html5Qrcode("reader");
+
+      await scanner.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 }
+        },
+        onScanSuccess
+      );
+
+      document.getElementById("startBtn").style.display = "none";
+
+    } catch (error) {
+      showResult(
+        "CAMERA ERROR: " + error,
+        "danger"
+      );
+    }
+  }
+
+  async function onScanSuccess(decodedText) {
+    if (busy) return;
+
+    busy = true;
+
+    try {
+      await scanner.stop();
+    } catch (e) {}
+
+    document.getElementById("againBtn").style.display = "block";
+
+    showResult("Checking ticket payment and entry status...", "info");
+
+    const callbackName =
+      "ticketCallback_" + Date.now();
+
+    window[callbackName] = function(data) {
+      delete window[callbackName];
+
+      if (data && data.message) {
+        const msg = data.message;
+
+        if (msg.startsWith("VALID - ENTRY APPROVED")) {
+          showResult(msg, "success");
+        } else if (msg.startsWith("ALREADY USED")) {
+          showResult(msg, "warning");
+        } else {
+          showResult(msg, "danger");
+        }
+      } else {
+        showResult("ERROR: Invalid server response.", "danger");
+      }
+    };
+
+    const script = document.createElement("script");
+
+    const params = new URLSearchParams({
+      action: "verify",
+      token: decodedText.trim(),
+      scanner: document.getElementById("staff").value.trim(),
+      callback: callbackName
+    });
+
+    script.src = API_URL + "?" + params.toString();
+
+    script.onerror = function() {
+      delete window[callbackName];
+      showResult(
+        "SERVER CONNECTION ERROR. Please try again.",
+        "danger"
+      );
+    };
+
+    document.body.appendChild(script);
+  }
+
+  async function resetScanner() {
+    busy = false;
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("againBtn").style.display = "none";
+    document.getElementById("startBtn").style.display = "block";
+
+    if (scanner) {
+      try {
+        await scanner.clear();
+      } catch (e) {}
+      scanner = null;
+    }
+
+    document.getElementById("reader").innerHTML = "";
+  }
+</script>
+
+</body>
+</html>
