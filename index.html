@@ -1,280 +1,209 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Winter Night Fest | Ticket Verification</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winter Night Fest 2027 | Ticket Scanner</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
-  <script src="https://unpkg.com/html5-qrcode"></script>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #090914;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      max-width: 480px;
-      margin: 25px auto;
-      padding: 24px;
-      background: #151526;
-      border: 1px solid #39305e;
-      border-radius: 18px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 23px;
-      color: #b69cff;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #aaa;
-      font-size: 13px;
-      margin-bottom: 25px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: #ddd;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      border-radius: 9px;
-      border: 1px solid #555;
-      background: #222238;
-      color: white;
-      font-size: 16px;
-      margin-bottom: 18px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 9px;
-      background: linear-gradient(90deg, #7145d8, #3d79e8);
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-      margin-top: 15px;
-    }
-
-    #result {
-      display: none;
-      padding: 17px;
-      border-radius: 12px;
-      margin-top: 20px;
-      white-space: pre-line;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .success {
-      display: block !important;
-      background: #123c2a;
-      border: 1px solid #28b875;
-    }
-
-    .danger {
-      display: block !important;
-      background: #481d29;
-      border: 1px solid #ed536a;
-    }
-
-    .warning {
-      display: block !important;
-      background: #493718;
-      border: 1px solid #e4aa40;
-    }
-
-    .info {
-      display: block !important;
-      background: #252548;
-      border: 1px solid #7777dd;
-    }
-
-    .small {
-      text-align: center;
-      font-size: 11px;
-      color: #777;
-      margin-top: 22px;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b16;color:#fff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;padding:22px 14px;
+}
+.container{width:100%;max-width:440px}
+.header{text-align:center;margin:20px 0 28px}
+.logo{font-size:13px;letter-spacing:5px;color:#a99aff}
+h1{font-size:25px;letter-spacing:1px;margin:12px 0 5px}
+.subtitle{color:#9295a8;font-size:13px}
+.panel{
+ background:#15182a;border:1px solid #292d48;
+ border-radius:18px;padding:20px;margin-bottom:16px;
+}
+label{display:block;font-size:12px;color:#b9bbcc;margin:13px 0 7px}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #353952;background:#0d1020;
+ color:white;font-size:15px;outline:none;
+}
+button{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ background:#9276ff;color:white;font-weight:bold;
+ font-size:15px;margin-top:14px;cursor:pointer;
+}
+button:disabled{opacity:.5}
+#reader{width:100%;overflow:hidden;border-radius:12px}
+#result{
+ display:none;padding:18px;border-radius:12px;
+ text-align:center;margin-top:16px;
+ background:#20243a;line-height:1.6;
+}
+#result strong{display:block;font-size:21px;margin-bottom:6px}
+.success{border:1px solid #25bd83;color:#55e2ad}
+.error{border:1px solid #e45c72;color:#ff8b9d}
+.info{border:1px solid #9276ff;color:#c2b5ff}
+.small{font-size:12px;color:#85899e;text-align:center;margin-top:18px}
+.hidden{display:none!important}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <h1>WINTER NIGHT FEST</h1>
-  <div class="subtitle">OFFICIAL TICKET VERIFICATION</div>
-
-  <label for="staff">Gate Staff Name</label>
-  <input
-    id="staff"
-    type="text"
-    placeholder="Enter your name"
-    autocomplete="name"
-  >
-
-  <button id="startBtn" onclick="startScanner()">
-    START QR SCANNER
-  </button>
-
-  <div id="reader"></div>
-
-  <div id="result"></div>
-
-  <button id="againBtn" onclick="resetScanner()" style="display:none">
-    SCAN NEXT TICKET
-  </button>
-
-  <div class="small">
-    OFFICIAL WINTER NIGHT FEST TICKET SYSTEM
-  </div>
-
+<div class="header">
+ <div class="logo">WINTER NIGHT FEST</div>
+ <h1>Ticket Verification</h1>
+ <div class="subtitle">Official Entry Scanner · 2027</div>
 </div>
 
+<div class="panel" id="loginPanel">
+ <label>Gate Staff Name</label>
+ <input id="staffName" type="text" placeholder="Enter your name">
+
+ <label>Staff PIN</label>
+ <input id="staffPin" type="password" placeholder="Enter staff PIN">
+
+ <button onclick="startScanner()">LOGIN & START SCANNER</button>
+ <div class="small">Authorized event staff only</div>
+</div>
+
+<div class="panel hidden" id="scannerPanel">
+ <div id="reader"></div>
+ <div id="result"></div>
+ <button onclick="resetScanner()">SCAN NEXT TICKET</button>
+ <button onclick="logout()" style="background:#34384e">LOG OUT</button>
+</div>
+
+<div class="small">WINTER NIGHT FEST 2027 · ENTRY MANAGEMENT</div>
+</div>
+
+<iframe name="apiFrame" id="apiFrame" class="hidden"></iframe>
+
+<form id="apiForm"
+ method="POST"
+ target="apiFrame"
+ action="https://script.google.com/macros/s/AKfycbxBO3Q60Z3zaDSWyBnN92cp0_Yn9suWDTX4gQNjKbhZumRNmuGkHbnpLTZMkTZayh6x/exec">
+
+ <input type="hidden" name="action" value="scan">
+ <input type="hidden" name="token" id="formToken">
+ <input type="hidden" name="pin" id="formPin">
+ <input type="hidden" name="staff" id="formStaff">
+</form>
+
 <script>
-  const API_URL =
-    "https://script.google.com/macros/s/AKfycbxCIV-TXGAn66Iudk-_trmX_yGIYXaOiveDPxCyFBB0_GsBsMkp90d8-1zQrgNA39-0/exec";
+let scanner=null;
+let busy=false;
+let currentPin="";
+let currentStaff="";
 
-  let scanner = null;
-  let busy = false;
+function startScanner(){
+ const name=document.getElementById("staffName").value.trim();
+ const pin=document.getElementById("staffPin").value.trim();
 
-  function showResult(message, type) {
-    const result = document.getElementById("result");
-    result.className = type;
-    result.textContent = message;
+ if(!name||!pin){
+  alert("Enter your staff name and PIN.");
+  return;
+ }
+
+ currentStaff=name;
+ currentPin=pin;
+
+ document.getElementById("loginPanel").classList.add("hidden");
+ document.getElementById("scannerPanel").classList.remove("hidden");
+
+ scanner=new Html5Qrcode("reader");
+
+ scanner.start(
+  {facingMode:"environment"},
+  {fps:10,qrbox:{width:230,height:230}},
+  decodedText=>{
+   if(busy)return;
+   busy=true;
+   scanner.pause(true);
+   verifyTicket(decodedText.trim());
+  },
+  ()=>{}
+ ).catch(err=>{
+  showResult("CAMERA ERROR","Camera permission is required. Allow camera access and reload.", "error");
+  busy=false;
+ });
+}
+
+function verifyTicket(token){
+ showResult("VERIFYING...","Please wait. Do not scan again.","info");
+
+ document.getElementById("formToken").value=token;
+ document.getElementById("formPin").value=currentPin;
+ document.getElementById("formStaff").value=currentStaff;
+
+ document.getElementById("apiForm").submit();
+}
+
+window.addEventListener("message",function(event){
+ if(event.origin!=="https://wnf2027.github.io")return;
+ if(event.source!==document.getElementById("apiFrame").contentWindow)return;
+
+ const data=event.data;
+ if(!data||data.type!=="WNF_SCAN_RESULT")return;
+
+ const result=data.result||data;
+ const code=result.code||"ERROR";
+ const message=result.message||"Please try again.";
+
+ if(code==="APPROVED"){
+  showResult("✓ ENTRY APPROVED",message,"success");
+ }else if(code==="USED"){
+  showResult("✕ ALREADY USED",message,"error");
+ }else if(code==="UNPAID"){
+  showResult("✕ PAYMENT NOT PAID",message,"error");
+ }else if(code==="INVALID"){
+  showResult("✕ INVALID TICKET",message,"error");
+ }else if(code==="AUTH_ERROR"){
+  showResult("✕ ACCESS DENIED",message,"error");
+ }else{
+  showResult("VERIFICATION ERROR",message,"error");
+ }
+});
+
+function showResult(title,message,type){
+ const box=document.getElementById("result");
+ box.style.display="block";
+ box.className=type;
+ const heading=document.createElement("strong");
+ heading.textContent=title;
+ const detail=document.createElement("div");
+ detail.textContent=message;
+ box.replaceChildren(heading,detail);
+}
+
+async function resetScanner(){
+ document.getElementById("result").style.display="none";
+ busy=false;
+
+ if(scanner){
+  try{
+   await scanner.resume();
+  }catch(e){
+   location.reload();
   }
+ }
+}
 
-  async function startScanner() {
-    const staff = document.getElementById("staff").value.trim();
-
-    if (!staff) {
-      showResult("Please enter Gate Staff Name.", "warning");
-      return;
-    }
-
-    if (typeof Html5Qrcode === "undefined") {
-      showResult("Scanner library could not load. Check your internet connection.", "danger");
-      return;
-    }
-
-    try {
-      scanner = new Html5Qrcode("reader");
-
-      await scanner.start(
-        { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 }
-        },
-        onScanSuccess
-      );
-
-      document.getElementById("startBtn").style.display = "none";
-
-    } catch (error) {
-      showResult(
-        "CAMERA ERROR: " + error,
-        "danger"
-      );
-    }
-  }
-
-  async function onScanSuccess(decodedText) {
-    if (busy) return;
-
-    busy = true;
-
-    try {
-      await scanner.stop();
-    } catch (e) {}
-
-    document.getElementById("againBtn").style.display = "block";
-
-    showResult("Checking ticket payment and entry status...", "info");
-
-    const callbackName =
-      "ticketCallback_" + Date.now();
-
-    window[callbackName] = function(data) {
-      delete window[callbackName];
-
-      if (data && data.message) {
-        const msg = data.message;
-
-        if (msg.startsWith("VALID - ENTRY APPROVED")) {
-          showResult(msg, "success");
-        } else if (msg.startsWith("ALREADY USED")) {
-          showResult(msg, "warning");
-        } else {
-          showResult(msg, "danger");
-        }
-      } else {
-        showResult("ERROR: Invalid server response.", "danger");
-      }
-    };
-
-    const script = document.createElement("script");
-
-    const params = new URLSearchParams({
-      action: "verify",
-      token: decodedText.trim(),
-      scanner: document.getElementById("staff").value.trim(),
-      callback: callbackName
-    });
-
-    script.src = API_URL + "?" + params.toString();
-
-    script.onerror = function() {
-      delete window[callbackName];
-      showResult(
-        "SERVER CONNECTION ERROR. Please try again.",
-        "danger"
-      );
-    };
-
-    document.body.appendChild(script);
-  }
-
-  async function resetScanner() {
-    busy = false;
-
-    document.getElementById("result").style.display = "none";
-    document.getElementById("againBtn").style.display = "none";
-    document.getElementById("startBtn").style.display = "block";
-
-    if (scanner) {
-      try {
-        await scanner.clear();
-      } catch (e) {}
-      scanner = null;
-    }
-
-    document.getElementById("reader").innerHTML = "";
-  }
+async function logout(){
+ if(scanner){
+  try{await scanner.stop();}catch(e){}
+  scanner=null;
+ }
+ currentPin="";
+ currentStaff="";
+ document.getElementById("staffPin").value="";
+ document.getElementById("staffName").value="";
+ document.getElementById("scannerPanel").classList.add("hidden");
+ document.getElementById("loginPanel").classList.remove("hidden");
+ busy=false;
+}
 </script>
-
 </body>
 </html>
